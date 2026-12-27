@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.rb text eol=lf
+*.md text eol=lf
+*.ROM -text
+*.bin -text
+*.png -text
+inputs/** -text
+data/** -text
+licenses/** -text
+out/** -text
+inputs.lock.json text eol=lf
+VERSION text eol=lf
+*.yml text eol=lf

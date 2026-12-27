@@ -1,0 +1,36 @@
+{
+  "B5": {
+    "character": "、",
+    "description": "Native 8x8 comma, retaining its position in the cell",
+    "font": "misaki",
+    "unicode": "3001",
+    "shift_right": 1
+  },
+  "B8": {
+    "character": "゜",
+    "description": "Native 8x8 handakuten, retaining its position in the cell",
+    "font": "misaki",
+    "unicode": "309C",
+    "shift_right": 1
+  },
+  "B9": {
+    "character": "・",
+    "description": "Independent single-pixel middle dot at column 3, row 3 (zero-based)",
+    "source": "Custom geometric pattern, Copyright (c) 2026 issaUt, MIT",
+    "rows": [0, 0, 0, 16, 0, 0, 0, 0]
+  },
+  "BC": {
+    "character": "゛",
+    "description": "Native 8x8 dakuten, retaining its position in the cell",
+    "font": "misaki",
+    "unicode": "309B",
+    "shift_right": 1
+  },
+  "BD": {
+    "character": "。",
+    "description": "Native 8x8 full stop, retaining its position in the cell",
+    "font": "misaki",
+    "unicode": "3002",
+    "shift_right": 1
+  }
+}

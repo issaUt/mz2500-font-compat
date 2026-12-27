@@ -1,0 +1,4 @@
+out/stages/
+*.ppm
+*.zip
+tmp/
