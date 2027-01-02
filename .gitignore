@@ -2,3 +2,5 @@ out/stages/
 *.ppm
 *.zip
 tmp/
+dist/
+local-archive/

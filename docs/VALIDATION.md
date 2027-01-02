@@ -24,7 +24,7 @@ test/verify.rb で、全段階ハッシュ、領域外の非変更、罫線JSON�
 
 ```sh
 g++ -std=c++17 -I "$CORE/src/video" test/check_cg.cpp -o /tmp/checkcg
-/tmp/checkcg out/KANJI_COMPAT_New.ROM /tmp/cg.ppm
+/tmp/checkcg out/KANJI_COMPAT.ROM /tmp/cg.ppm
 ```
 
 ## 注意が必要な範囲
@@ -53,3 +53,7 @@ g++ -std=c++17 -I "$CORE/src/video" test/check_cg.cpp -o /tmp/checkcg
 全5字はbit7（左端）とbit0（右端）が空白です。美咲の4字はシフトによる点の欠落がないことも検査します。この5字を元のNotoデータに戻すと提供ROMのハッシュ5aa58369...に一致することをテストし、他の全バイトが不変であることを確認しています。
 
 現行のMZ-700反映段階は54046c2253f2c7c6b07cd8cc6c7e3a679899126f6453ea8e138c592ba65ec8f9、完成ROMは51e9c7967413e7d97ca6ecbdf671e608279143e42d61b0d153636fd2155ffefe。MZ-700領域のゼロ状態からの変更数は1,610バイトです。比較画像は out/punctuation.png。
+
+## v0.1.2での追加検証
+
+上記は初期版の記録です。現在は2500側A0/A4/A5/B0の2000反転文字流入を修正済みで、右端切捨て対象はありません。MZ-700 F1～FFも矩形の組合せへ修正。全16組合せの画素と0.1.1からの変更範囲を検証しています。現在の版・完全ハッシュはrom-versions.jsonを参照してください。実画面確認の残件はdocs/KANA_FIX.mdとdocs/RELEASE_NOTES_v0.1.2.mdに記録しています。

@@ -7,7 +7,7 @@ require_relative 'build'
 
 module CompatFont
   # Keep packaging independent of hidden/local files created after GitHub setup.
-  SOURCE_FILES = %w[README.md CREDITS.md LICENSE CHANGELOG.md VERSION inputs.lock.json
+  SOURCE_FILES = %w[README.md CREDITS.md LICENSE CHANGELOG.md VERSION rom-versions.json inputs.lock.json
                     build.rb package.rb release.rb .gitattributes .gitignore].freeze
   SOURCE_DIRS = %w[lib/ data/ inputs/ licenses/ test/ docs/ .github/ out/].freeze
 
@@ -48,7 +48,8 @@ end
 if $PROGRAM_NAME == __FILE__
   stages,report=CompatFont.pipeline
   CompatFont.write_output(File.join(CompatFont::ROOT,'out'),stages,report)
-  path=ARGV.shift || File.expand_path('../mz-compat-font-ruby.zip',CompatFont::ROOT)
+  path=ARGV.shift || File.join(CompatFont::ROOT,'dist','mz-compat-font-source.zip')
   raise ArgumentError,'Unexpected arguments' unless ARGV.empty?
+  FileUtils.mkdir_p(File.dirname(path))
   CompatFont.write_zip(path,CompatFont.source_files)
 end

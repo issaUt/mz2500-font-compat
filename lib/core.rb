@@ -9,8 +9,8 @@ module CompatFont
     'base' => 'e85c1a833d1a3c7b582ed6fc662434cd2c09c7649c4134b96f2dbcd213a03e47',
     'keisen_front' => 'a02d84c532137b743fbcbca378c1a7b1fe3340ad1d77bb683594fdc13fffb189',
     'keisen' => '1a8a237ddcab0e4eb36e0d2cb768bcbebe69f3c13bfba29529e3f42bc481c3b5',
-    'mz700' => '54046c2253f2c7c6b07cd8cc6c7e3a679899126f6453ea8e138c592ba65ec8f9',
-    'final' => '51e9c7967413e7d97ca6ecbdf671e608279143e42d61b0d153636fd2155ffefe'
+    'mz700' => '0cbea5ee5c2108847883c18a3cd368652aadc370968bf44af9572a0e00209f79',
+    'final' => '1cd3159c99fb9aba16b5990411ac72e8e96a2d0f9c86e0686d35c1ae93623e35'
   }.freeze
 
   def self.check(condition, message)

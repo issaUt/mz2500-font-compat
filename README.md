@@ -2,7 +2,7 @@
 
 公開リポジトリは https://github.com/issaUt/mz2500-font-compat です。
 
-MZ-2500エミュレータ用の互換文字ROMを生成します。Ruby 3.2以降と標準ライブラリだけで、原データと自作罫線JSONから **KANJI_COMPAT_New.ROM** を再生成できます。
+MZ-2500エミュレータ用の互換文字ROMを生成します。Ruby 3.2以降と標準ライブラリだけで、原データと自作罫線JSONから **KANJI_COMPAT.ROM** を再生成できます。
 
 初回リリースは v0.1.0 です。ROMだけを使う場合は [利用手順](docs/USING_ROM.md) を参照してください。
 
@@ -23,7 +23,7 @@ ruby test/verify.rb
 
 ```sh
 ruby build.rb --output ./result
-ruby build.rb --compare /path/to/KANJI_COMPAT_New.ROM
+ruby build.rb --compare /path/to/KANJI_COMPAT.ROM
 ruby build.rb --stages
 ```
 
@@ -77,7 +77,7 @@ PNG一覧はROMの出力バイトを描画したものです。test/FONTTEST.obj
 
 MZ-700領域には、形を未同定のままブロック・メッシュで代用したコードが残ります。また、最終版には2500側のA0/A4/A5/B0へ2000側の反転英字が流用される仕様と右端欠落があります。現在の最終候補との一致を優先して維持しています。[制限と検証記録](docs/VALIDATION.md) を確認してください。
 
-エミュで使う際は、既存のROMを保持した試験環境に出力を置き、エミュの漢字ROM指定で out/KANJI_COMPAT_New.ROM を選択します。固定ファイル名のエミュでは試験用フォルダへ KANJI.ROM としてコピーしてください。IPLやFDは別途用意します。
+エミュで使う際は、既存のROMを保持した試験環境に出力を置き、エミュの漢字ROM指定で out/KANJI_COMPAT.ROM を選択します。固定ファイル名のエミュでは試験用フォルダへ KANJI.ROM としてコピーしてください。IPLやFDは別途用意します。
 
 ## 利用条件と公開
 
@@ -92,6 +92,8 @@ ruby package.rb
 ruby release.rb
 ```
 
-`package.rb` はソース一式ZIP、`release.rb` はバージョン付きのソースZIP・ROM配布ZIP・SHA256SUMSを生成します。公開用CIはWindowsとUbuntuのRuby 3.2/3.4で生成と検証を実行する構成です。PNGの圧縮形式はZlibの版で変わる可能性があるため、CIの一致検査はROM・単体バイナリ・JSONレポートを対象にしています。
+`package.rb` は dist/mz-compat-font-source.zip、`release.rb` は dist/release/ にバージョン付きのソースZIP・ROM配布ZIP・SHA256SUMSを生成します。公開用CIはWindowsとUbuntuのRuby 3.2/3.4で生成と検証を実行する構成です。PNGの圧縮形式はZlibの版で変わる可能性があるため、CIの一致検査はROM・単体バイナリ・JSONレポートを対象にしています。
 
 ![句読点の修正前後](out/punctuation.png)
+
+ROMの版とSHA-256の対応は `rom-versions.json`、エミュ側の判定手順は [docs/ROM_VERSIONS.md](docs/ROM_VERSIONS.md) を参照してください。

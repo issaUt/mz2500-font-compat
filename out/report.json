@@ -1,7 +1,8 @@
 {
+  "version": "0.1.2",
   "size": 262144,
-  "output": "KANJI_COMPAT_New.ROM",
-  "sha256": "51e9c7967413e7d97ca6ecbdf671e608279143e42d61b0d153636fd2155ffefe",
+  "output": "KANJI_COMPAT.ROM",
+  "sha256": "1cd3159c99fb9aba16b5990411ac72e8e96a2d0f9c86e0686d35c1ae93623e35",
   "stages": {
     "base": {
       "sha256": "e85c1a833d1a3c7b582ed6fc662434cd2c09c7649c4134b96f2dbcd213a03e47"
@@ -13,23 +14,20 @@
       "sha256": "1a8a237ddcab0e4eb36e0d2cb768bcbebe69f3c13bfba29529e3f42bc481c3b5"
     },
     "mz700": {
-      "sha256": "54046c2253f2c7c6b07cd8cc6c7e3a679899126f6453ea8e138c592ba65ec8f9"
+      "sha256": "0cbea5ee5c2108847883c18a3cd368652aadc370968bf44af9572a0e00209f79"
     },
     "final": {
-      "sha256": "51e9c7967413e7d97ca6ecbdf671e608279143e42d61b0d153636fd2155ffefe"
+      "sha256": "1cd3159c99fb9aba16b5990411ac72e8e96a2d0f9c86e0686d35c1ae93623e35"
     }
   },
   "diff_bytes": {
     "keisen_front": 343,
     "keisen_final": 459,
-    "mz700": 1610,
-    "mid8": 957
+    "mz700": 1606,
+    "mid8": 930
   },
   "mid8_right_edge_lost_codes": [
-    "A0",
-    "A4",
-    "A5",
-    "B0"
+
   ],
   "noto_bitmap_source": "data/noto8.json: user-supplied derived glyphs, original rasterizer not rerun",
   "mz700_overrides": {

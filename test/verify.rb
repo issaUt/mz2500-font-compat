@@ -68,6 +68,13 @@ verify.call('MZ-2000 inverse digits and scattered inverse alphabet') do
     assert.call(back[c]==back[src].map { |v|v^255 },'inverse letter')
   end
 end
+verify.call('MZ-2500 kana codes stay separate from MZ-2000 inverse letters') do
+  kana, = CompatFont.misaki
+  {0xa0=>Array.new(8,0),0xa4=>kana.fetch(0xa4),0xa5=>kana.fetch(0xa5),0xb0=>kana.fetch(0xb0)}.each do |c,rows|
+    assert.call(rom[0x6010+c*32,8]==rows.map { |v| v >> 1 },'model kana mapping')
+  end
+  assert.call(rom[0x7610,8]==[0,0,64,63,0,0,0,0],'long vowel')
+end
 verify.call('MZ700 alphabet, Noto bitmaps, double diagonals and full coverage') do
   cg=stages.fetch('mz700')
   26.times { |i| assert.call(cg[0x4400+(1+i)*8,8]==cg[0x6018+(65+i)*32,8],'CG alphabet') }
@@ -76,13 +83,27 @@ verify.call('MZ700 alphabet, Noto bitmaps, double diagonals and full coverage') 
   assert.call(cg[0x5c08,8]==noto.fetch('ち'),'CG hiragana')
   [0x66,0x67].zip(['/','\\']).each { |c,s| assert.call(cg[0x4400+c*8,8]==CompatFont.diagonal(true,s),'double diagonal') }
 end
+verify.call('MZ700 all sixteen mosaic combinations and isolated change range') do
+  16.times do |mask|
+    8.times do |y|
+      8.times do |x|
+        quadrant = (y >= 5 ? 2 : 0) + (x >= 5 ? 1 : 0)
+        on = [1,2,3,5,6,7].include?(x) && [1,2,3,5,6,7].include?(y) && (mask & (1 << quadrant)) != 0
+        assert.call(((rom[0x5f80+mask*8+y] & (128 >> x)) != 0) == on,'mosaic pixel')
+      end
+    end
+  end
+  previous=rom.dup
+  previous[0x5f88,120]=CompatFont.read_json('data/legacy-mosaic-0.1.1.json').fetch('bytes')
+  assert.call(CompatFont.sha(previous)=='73a21c3c17ca012e8618722f831c9632f0ee1ceb6fcbdf5e9ddeff8960029c7b','unrelated bytes changed since 0.1.1')
+end
 verify.call('PCG expansion input stays within an 8-bit value') do
   ([*0x20..0x7e]+[*0xa0..0xdf]).each do |c|
     rom[0x6010+c*32,8].each do |v|
       assert.call(v<128 && (v|(v*2)|(v/2))<=255,'PCG overflow')
     end
   end
-  assert.call(report['mid8_right_edge_lost_codes']==%w[A0 A4 A5 B0],'documented truncation')
+  assert.call(report['mid8_right_edge_lost_codes'].empty?,'documented truncation')
 end
 verify.call('five small punctuation glyphs have blank outer columns; all other bytes are unchanged') do
   expected={0xb5=>[0,0,0,0,0,64,32,0],0xb8=>[32,80,32,0,0,0,0,0],
@@ -93,6 +114,11 @@ verify.call('five small punctuation glyphs have blank outer columns; all other b
     assert.call(rows.all? { |v| (v&0x81).zero? },'outer column used')
   end
   original=rom.dup
+  legacy=CompatFont.read_json('data/legacy-mosaic-0.1.1.json')
+  original[0x5f88,120]=legacy.fetch('bytes')
+  [0xa0,0xa4,0xa5,0xb0].each do |c|
+    original[0x6010+c*32,8]=rom[0x6018+c*32,8].map { |v| v >> 1 }
+  end
   noto=CompatFont.read_json('data/noto8.json').fetch('glyphs')
   {0xb5=>0x3001,0xb8=>0x309c,0xb9=>0x30fb,0xbc=>0x309b,0xbd=>0x3002}.each do |code, u|
     original[0x5c00+(code-128)*8,8]=noto.fetch([u].pack('U'))
@@ -104,16 +130,16 @@ verify.call('fresh output from a different working directory is identical') do
     command=[RbConfig.ruby,File.join(CompatFont::ROOT,'build.rb'),'--output',File.join(dir,'out')]
     output,status=Open3.capture2e(*command,chdir:dir)
     assert.call(status.success?,output)
-    assert.call(File.binread(File.join(dir,'out/KANJI_COMPAT_New.ROM'))==rom.pack('C*'),'clean build bytes')
+    assert.call(File.binread(File.join(dir,'out/KANJI_COMPAT.ROM'))==rom.pack('C*'),'clean build bytes')
   end
 end
 verify.call('source ZIP excludes Git metadata and local-only paths') do
-  %w[.git/config .git/objects/secret tmp/private.txt .env out/stages/base.ROM].each do |name|
+  %w[.git/config .git/objects/secret tmp/private.txt .env out/stages/base.ROM dist/private.ROM local-archive/HANDOVER_mz700cg.md MIGRATION.md].each do |name|
     assert.call(!CompatFont.source_member?(name),"local file included: #{name}")
   end
   files=CompatFont.source_files
   %w[LICENSE CREDITS.md README.md VERSION inputs.lock.json build.rb release.rb
-     .github/workflows/verify.yml data/mz700-overrides.json out/KANJI_COMPAT_New.ROM].each do |name|
+     .github/workflows/verify.yml data/mz700-overrides.json out/KANJI_COMPAT.ROM].each do |name|
     assert.call(files.key?(name),"source file missing: #{name}")
   end
   assert.call(files.keys.none? { |name| name.include?('HANDOVER') || name.start_with?('.git/') },'private source file')

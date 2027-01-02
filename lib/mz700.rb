@@ -115,7 +115,16 @@ module CompatFont
     set1[0xdf] = g.fetch('SNAKE')
     (0xe0..0xef).each_with_index { |c,i| set1[c] = combine(blocks.fetch(0x70+i),mesh) }
     set1[0xf0] = [0]*8
-    (0xf1..0xff).each_with_index { |c,i| set1[c] = blocks.fetch(0x30+i) }
+# Four independent 3x3 rectangles; bit order TL, TR, BL, BR.
+(0xf1..0xff).each do |c|
+  mask = c & 15
+  set1[c] = Array.new(8) do |y|
+    top = (1..3).cover?(y)
+    bottom = (5..7).cover?(y)
+    ((top && (mask & 1) != 0 || bottom && (mask & 4) != 0) ? 0x70 : 0) |
+      ((top && (mask & 2) != 0 || bottom && (mask & 8) != 0) ? 0x07 : 0)
+  end
+end
     # Preserve the inherited Noto data while allowing explicit geometric fixes.
     misaki_glyphs = nil
     read_json('data/mz700-overrides.json').each do |code, entry|

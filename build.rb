@@ -40,9 +40,14 @@ module CompatFont
     ([*0x20..0x7e]+[*0xa0..0xdf]).each do |c|
       check(final[0x6010+c*32,8].all? { |v| v<128 }, 'Mid8 left column')
     end
-    check(lost == %w[A0 A4 A5 B0], 'Unexpected shifted right-edge loss')
+    check(lost.empty?, 'Unexpected shifted right-edge loss')
+    catalog = read_json('rom-versions.json')
+    version = File.read(File.join(ROOT,'VERSION')).strip
+    matches = catalog.fetch('roms').select { |entry| entry.fetch('sha256') == sha(final) }
+    check(matches.size == 1 && matches.first.fetch('version') == version && matches.first.fetch('size') == SIZE, 'ROM version catalog mismatch')
     report = {
-      'size'=>SIZE,'output'=>'KANJI_COMPAT_New.ROM','sha256'=>sha(final),
+      'version'=>version,
+      'size'=>SIZE,'output'=>'KANJI_COMPAT.ROM','sha256'=>sha(final),
       'stages'=>stages.transform_values { |rom| {'sha256'=>sha(rom)} },
       'diff_bytes'=>{'keisen_front'=>changed(base,front).size,'keisen_final'=>changed(base,keisen_rom).size,
                      'mz700'=>changed(keisen_rom,cg).size,'mid8'=>changed(cg,final).size},
@@ -57,9 +62,9 @@ module CompatFont
   def self.write_output(directory, stages, report, all_stages: false)
     FileUtils.mkdir_p(directory)
     rom = stages.fetch('final')
-    File.binwrite(File.join(directory,'KANJI_COMPAT_New.ROM'),rom.pack('C*'))
+    File.binwrite(File.join(directory,'KANJI_COMPAT.ROM'),rom.pack('C*'))
     File.binwrite(File.join(directory,'report.json'),JSON.pretty_generate(report)+"\n")
-    File.binwrite(File.join(directory,'SHA256SUMS'),"#{sha(rom)}  KANJI_COMPAT_New.ROM\n")
+    File.binwrite(File.join(directory,'SHA256SUMS'),"#{sha(rom)}  KANJI_COMPAT.ROM\n")
     {'2500-16'=>[16,0],'2500-8'=>[8,16],'2000-8'=>[8,24]}.each do |name,(h,add)|
       glyphs = Array.new(256) { |c| rom[0x6000+c*32+add,h] }
       File.binwrite(File.join(directory,"ank-#{name}.bin"),glyphs.flatten.pack('C*'))
@@ -94,7 +99,7 @@ if $PROGRAM_NAME == __FILE__
       puts 'Supplied ROM: byte-for-byte identical'
     end
     CompatFont.write_output(options[:out],stages,report,all_stages:options[:stages])
-    puts "#{report.fetch('sha256')}  #{File.join(options[:out],'KANJI_COMPAT_New.ROM')}"
+    puts "#{report.fetch('sha256')}  #{File.join(options[:out],'KANJI_COMPAT.ROM')}"
   rescue StandardError => error
     warn "Build failed: #{error.message}"
     exit 1

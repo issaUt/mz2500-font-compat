@@ -38,8 +38,11 @@ module CompatFont
   def self.fix_mid8(rom)
     out = rom.dup
     lost = []
+    kana, = misaki
+    # MZ-2000 uses inverse letters at these codes; MZ-2500 uses JIS kana.
+    model_specific = {0xa0 => Array.new(8, 0)}.merge(kana.slice(0xa4, 0xa5, 0xb0))
     ([*0x20..0x7e]+[*0xa0..0xdf]).each do |c|
-      rows = rom[0x6018+c*32,8]
+      rows = model_specific.fetch(c) { rom[0x6018+c*32,8] }
       lost << format('%02X',c) if rows.any?(&:odd?)
       out[0x6010+c*32,8] = rows.map { |v| v >> 1 }
     end
