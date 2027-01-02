@@ -63,7 +63,7 @@ module CompatFont
     FileUtils.mkdir_p(directory)
     rom = stages.fetch('final')
     File.binwrite(File.join(directory,'KANJI_COMPAT.ROM'),rom.pack('C*'))
-    File.binwrite(File.join(directory,'report.json'),JSON.pretty_generate(report)+"\n")
+    File.binwrite(File.join(directory,'report.json'),JSON.generate(report)+"\n")
     File.binwrite(File.join(directory,'SHA256SUMS'),"#{sha(rom)}  KANJI_COMPAT.ROM\n")
     {'2500-16'=>[16,0],'2500-8'=>[8,16],'2000-8'=>[8,24]}.each do |name,(h,add)|
       glyphs = Array.new(256) { |c| rom[0x6000+c*32+add,h] }
